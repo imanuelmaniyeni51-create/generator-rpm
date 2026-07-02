@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator RPM SMKN 1 Amarasi Selatan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <style>
+        body { font-family: 'Inter', system-ui, sans-serif; }
+        .table-cell { padding: 14px 18px; border: 1px solid #e5e7eb; vertical-align: top; }
+        .header-table { background: linear-gradient(90deg, #1e3a8a, #3b82f6); color: white; font-weight: 600; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div class="max-w-7xl mx-auto p-6">
+        <div class="text-center mb-10">
+            <h1 class="text-4xl font-bold text-blue-900">Generator RPM</h1>
+            <p class="text-xl text-blue-700">SMKN 1 Amarasi Selatan</p>
+            <p class="text-sm text-gray-500 mt-1">Perencanaan Pembelajaran Mendalam</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- FORM INPUT -->
+            <div class="lg:col-span-5 bg-white rounded-3xl shadow-2xl p-8">
+                <h2 class="text-2xl font-semibold mb-6 flex items-center gap-2">
+                    <i class="fas fa-edit text-blue-600"></i> Isi Data
+                </h2>
+                <form id="rpmForm" class="space-y-6">
+                    <input type="text" id="namaSekolah" value="SMKN 1 Amarasi Selatan" class="w-full px-4 py-3 border border-gray-300 rounded-2xl focus:ring-2 focus:ring-blue-500" placeholder="Nama Satuan Pendidikan">
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Nama Guru <span class="text-red-500">*</span></label>
+                            <input type="text" id="namaGuru" required class="w-full px-4 py-3 border border-gray-300 rounded-2xl">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">NIP Guru</label>
+                            <input type="text" id="nipGuru" class="w-full px-4 py-3 border border-gray-300 rounded-2xl">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Mata Pelajaran <span class="text-red-500">*</span></label>
+                        <input type="text" id="mapel" required class="w-full px-4 py-3 border border-gray-300 rounded-2xl">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Nama Kepala Sekolah</label>
+                            <input type="text" id="namaKepsek" class="w-full px-4 py-3 border border-gray-300 rounded-2xl">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">NIP Kepala Sekolah</label>
+                            <input type="text" id="nipKepsek" class="w-full px-4 py-3 border border-gray-300 rounded-2xl">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Capaian Pembelajaran</label>
+                        <textarea id="cp" rows="3" class="w-full px-4 py-3 border border-gray-300 rounded-3xl"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Tujuan Pembelajaran</label>
+                        <textarea id="tujuan" rows="3" class="w-full px-4 py-3 border border-gray-300 rounded-3xl"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Materi Pelajaran</label>
+                        <textarea id="materi" rows="3" class="w-full px-4 py-3 border border-gray-300 rounded-3xl"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Jumlah Pertemuan</label>
+                            <input type="number" id="jumlahPertemuan" value="4" min="1" onchange="generatePedagogisFields()" class="w-full px-4 py-3 border border-gray-300 rounded-2xl">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Durasi</label>
+                            <input type="text" id="durasi" value="3 × 45 menit" class="w-full px-4 py-3 border border-gray-300 rounded-2xl">
+                        </div>
+                    </div>
+
+                    <div id="pedagogisContainer" class="space-y-3"></div>
+
+                    <button type="button" onclick="generateRPM()" 
+                            class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold py-4 rounded-3xl text-lg">
+                        <i class="fas fa-magic"></i> GENERATE RPM
+                    </button>
+                </form>
+            </div>
+
+            <!-- OUTPUT -->
+            <div class="lg:col-span-7">
+                <div id="outputSection" class="hidden bg-white rounded-3xl shadow-2xl p-8">
+                    <div class="flex flex-wrap gap-3 mb-6">
+                        <button onclick="copyToGoogleDocs()" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-2xl">
+                            <i class="fas fa-copy"></i> Google Docs
+                        </button>
+                        <button onclick="exportToDOCX()" class="flex items-center gap-2 bg-orange-600 hover:bg-orange-700 text-white px-6 py-3 rounded-2xl">
+                            <i class="fas fa-file-word"></i> Unduh DOCX
+                        </button>
+                    </div>
+                    <div id="rpmContent" class="prose max-w-none"></div>
+                </div>
+
+                <div id="placeholder" class="h-full flex items-center justify-center text-gray-400 py-20 bg-white rounded-3xl border border-dashed">
+                    <div class="text-center">
+                        <i class="fas fa-file-alt text-6xl mb-4"></i>
+                        <p class="text-lg">Isi form di kiri lalu klik GENERATE RPM</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function generatePedagogisFields() {
+            const container = document.getElementById('pedagogisContainer');
+            const jumlah = parseInt(document.getElementById('jumlahPertemuan').value) || 4;
+            container.innerHTML = `<p class="font-medium mb-2">Praktik Pedagogis per Pertemuan</p>`;
+            for (let i = 1; i <= jumlah; i++) {
+                const div = document.createElement('div');
+                div.className = "flex gap-3 items-center";
+                div.innerHTML = `
+                    <span class="font-medium w-8">P${i}:</span>
+                    <select id="ped${i}" class="flex-1 px-4 py-3 border border-gray-300 rounded-2xl">
+                        <option>Inkuiri-Discovery Learning</option>
+                        <option>PjBL</option>
+                        <option>Problem Based Learning</option>
+                        <option>Game Based Learning</option>
+                        <option>Station Learning</option>
+                    </select>
+                `;
+                container.appendChild(div);
+            }
+        }
+
+        function generateRPM() {
+            const mapel = document.getElementById('mapel').value || "Mata Pelajaran";
+            const contentHTML = `
+                <h2 class="text-2xl font-bold mb-8 text-center">RENCANA PEMBELAJARAN MENDEALAM (RPM)</h2>
+                <div class="space-y-10">
+                    <div><h3 class="header-table px-6 py-4 rounded-t-3xl">1. IDENTITAS</h3>
+                    <table class="w-full"><tr><td class="table-cell font-medium w-1/3">Satuan Pendidikan</td><td class="table-cell">${document.getElementById('namaSekolah').value}</td></tr>
+                    <tr><td class="table-cell font-medium">Mata Pelajaran</td><td class="table-cell">${mapel}</td></tr>
+                    <tr><td class="table-cell font-medium">Kelas</td><td class="table-cell">${document.getElementById('kelas') ? document.getElementById('kelas').value : 'X'}</td></tr></table></div>
+                    <!-- Tambahkan bagian lain sesuai kebutuhan -->
+                </div>
+            `;
+            document.getElementById('rpmContent').innerHTML = contentHTML;
+            document.getElementById('outputSection').classList.remove('hidden');
+            document.getElementById('placeholder').classList.add('hidden');
+        }
+
+        function copyToGoogleDocs() {
+            const text = document.getElementById('rpmContent').innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                alert("✅ Teks berhasil disalin!\nSilakan paste di Google Docs.");
+                window.open('https://docs.google.com/document/create', '_blank');
+            });
+        }
+
+        function exportToDOCX() {
+            const content = document.getElementById('rpmContent').innerHTML || "RPM SMKN 1 Amarasi Selatan";
+            const html = `
+                <html><head><meta charset="utf-8"><title>RPM</title></head><body>${content}</body></html>
+            `;
+            const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+            saveAs(blob, `RPM_${document.getElementById('mapel').value || 'Mapel'}.doc`);
+            alert("✅ File DOCX berhasil diunduh!");
+        }
+
+        // Inisialisasi
+        window.onload = () => {
+            generatePedagogisFields();
+        };
+    </script>
+</body>
+</html>
